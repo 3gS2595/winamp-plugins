@@ -10,7 +10,7 @@
     <OutDir>$(RepoRoot)bin\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(RepoRoot)obj\$(Platform)\$(Configuration)\$(ProjectName)\</IntDir>
     <!-- Vendor headers: found like any include, but kept out of our warning level. -->
-    <WinampSdkInclude>$(RepoRoot)exodium\third_party\winamp_sdk\include</WinampSdkInclude>
+    <WinampSdkInclude>$(RepoRoot)third_party\winamp_sdk\include</WinampSdkInclude>
     <ExternalIncludePath>$(WinampSdkInclude);$(ExternalIncludePath)</ExternalIncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup>

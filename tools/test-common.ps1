@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     What the test scripts share: the scratch copy of Winamp, starting it and closing it, and
-    working its windows, the media library's playlists and the browser.
+    working its windows and the media library's playlists.
 
 .DESCRIPTION
     Not a test, and not run by itself. Each test script reads it in once it is on the desktop
@@ -9,10 +9,9 @@
 
         . "$PSScriptRoot\test-common.ps1"
 
-    The functions use what every test script has: its parameters -PluginPath, -WinampDir,
-    -SettingsDir, -ScratchDir and -Instance (and -DebugPort, for those about the debugging
-    port), and $wa and $ini, the folders of the scratch copy and of its settings. Checks that
-    fail are counted in $script:failures, which is each test's exit code.
+    The functions use what every test script has: its parameters -WinampDir, -SettingsDir,
+    -ScratchDir and -Instance, and $wa and $ini, the folders of the scratch copy and of its
+    settings. Checks that fail are counted in $script:failures, which is each test's exit code.
 
     What only one test needs stays in that test.
 #>
@@ -28,10 +27,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 public static class W {
     public delegate bool EnumProc(IntPtr h, IntPtr l);
-    [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X, Y; }
     [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
-    [StructLayout(LayoutKind.Sequential)] public struct WINDOWPLACEMENT { public int length, flags, showCmd; public POINT min, max; public RECT normal; }
-    [StructLayout(LayoutKind.Sequential)] struct GUITHREADINFO { public int cbSize, flags; public IntPtr hwndActive, hwndFocus, hwndCapture, hwndMenuOwner, hwndMoveSize, hwndCaret; public RECT rcCaret; }
     [StructLayout(LayoutKind.Sequential)] struct COPYDATASTRUCT { public IntPtr dwData; public int cbData; public IntPtr lpData; }
 
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
@@ -41,38 +37,25 @@ public static class W {
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
-    [DllImport("user32.dll", EntryPoint="GetWindowLongW")] public static extern int GetWindowLong(IntPtr h, int index);
     [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint cmd);
     [DllImport("user32.dll")] public static extern IntPtr GetParent(IntPtr h);
     [DllImport("user32.dll")] public static extern int GetDlgCtrlID(IntPtr h);
     [DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr h, int id);
-    [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
-    [DllImport("user32.dll")] public static extern bool IsWindowEnabled(IntPtr h);
-    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] public static extern bool IsZoomed(IntPtr h);
     [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
     [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int cmd);
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
-    [DllImport("user32.dll")] public static extern bool GetWindowPlacement(IntPtr h, ref WINDOWPLACEMENT p);
-    [DllImport("user32.dll")] public static extern bool SetWindowPlacement(IntPtr h, ref WINDOWPLACEMENT p);
     [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
 
     [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
     [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, string l);
-    [DllImport("user32.dll", CharSet=CharSet.Unicode, EntryPoint="SendMessageW")] static extern IntPtr SendMessageSb(IntPtr h, uint m, IntPtr w, StringBuilder l);
     [DllImport("user32.dll", EntryPoint="SendMessageW")] public static extern IntPtr SendMessageP(IntPtr h, uint m, IntPtr w, IntPtr l);
     [DllImport("user32.dll", EntryPoint="SendMessageW")] static extern IntPtr SendCopyData(IntPtr h, uint m, IntPtr w, ref COPYDATASTRUCT l);
     // Handled as sent (not through the thread's queue and its accelerators), without waiting.
     [DllImport("user32.dll")] public static extern bool SendNotifyMessageW(IntPtr h, uint m, IntPtr w, IntPtr l);
-
-    [DllImport("user32.dll")] public static extern bool AttachThreadInput(uint attach, uint attachTo, bool on);
-    [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
-    [DllImport("user32.dll")] public static extern bool GetKeyboardState(byte[] state);
-    [DllImport("user32.dll")] public static extern bool SetKeyboardState(byte[] state);
-    [DllImport("user32.dll")] static extern bool GetGUIThreadInfo(uint thread, ref GUITHREADINFO info);
 
     [DllImport("user32.dll")] public static extern int GetMenuItemCount(IntPtr menu);
     [DllImport("user32.dll")] public static extern uint GetMenuState(IntPtr menu, uint item, uint flags);
@@ -82,9 +65,8 @@ public static class W {
     [DllImport("kernel32.dll", CharSet=CharSet.Unicode)] static extern uint GetPrivateProfileString(string section, string key, string fallback, StringBuilder value, uint size, string file);
 
     public static string Class(IntPtr h) { var s = new StringBuilder(256); GetClassName(h, s, 256); return s.ToString(); }
-    // A window's title, as Windows keeps it, and a control's text, as the control itself says it.
+    // A window's title, as Windows keeps it.
     public static string Title(IntPtr h) { var s = new StringBuilder(1024); GetWindowText(h, s, 1024); return s.ToString(); }
-    public static string Text(IntPtr h) { var s = new StringBuilder(4096); SendMessageSb(h, 0x000D, (IntPtr)4096, s); return s.ToString(); }
     public static string MenuText(IntPtr menu, int position) { var s = new StringBuilder(256); GetMenuStringW(menu, (uint)position, s, 256, 0x400); return s.ToString(); }
     public static string Ini(string file, string section, string key) { var s = new StringBuilder(256); GetPrivateProfileString(section, key, "", s, 256, file); return s.ToString(); }
 
@@ -115,14 +97,6 @@ public static class W {
             if (p == pid) return after;
         }
     }
-    static GUITHREADINFO ThreadInfo(IntPtr h) {
-        uint pid; var info = new GUITHREADINFO(); info.cbSize = Marshal.SizeOf(info);
-        GetGUIThreadInfo(GetWindowThreadProcessId(h, out pid), ref info);
-        return info;
-    }
-    // The window with the keyboard on the thread that `h` belongs to, and that thread's active window.
-    public static IntPtr Focus(IntPtr h) { return ThreadInfo(h).hwndFocus; }
-    public static IntPtr Active(IntPtr h) { return ThreadInfo(h).hwndActive; }
     // A text sent with WM_COPYDATA, and what the window answers. `id` says what the text is for.
     public static long SendData(IntPtr h, int id, string text) {
         IntPtr data = Marshal.StringToHGlobalUni(text);
@@ -155,12 +129,6 @@ function WaitFor([scriptblock]$cond, [int]$seconds = 30) {
     while ((Get-Date) -lt $until) { if (& $cond) { return $true }; Start-Sleep -Milliseconds 100 }
     return [bool](& $cond)
 }
-function LParam([int]$x, [int]$y) { [IntPtr](($y -shl 16) -bor ($x -band 0xFFFF)) }
-function PlaceOf($frame) { $r = New-Object W+RECT; [void][W]::GetWindowRect($frame, [ref]$r); $r }
-function PostClick($hwnd, [int]$x, [int]$y) {
-    [void][W]::PostMessage($hwnd, 0x0201, [IntPtr]1, (LParam $x $y))  # WM_LBUTTONDOWN
-    [void][W]::PostMessage($hwnd, 0x0202, [IntPtr]0, (LParam $x $y))  # WM_LBUTTONUP
-}
 # A picture of a window, in the scratch folder's "shots".
 function Shot($window, [string]$name) {
     $shots = Join-Path $ScratchDir "shots"
@@ -172,8 +140,8 @@ function Shot($window, [string]$name) {
 # ---- the scratch copy of Winamp ----
 
 # Copies Winamp to the scratch folder, for a test that hasn't got its copy yet. Left out are
-# the browser and its data, which the tests of the browser put in themselves, and the plugins
-# that make a noise or reach outside Winamp: gen_llama (plays a sound at start-up), gen_tray,
+# Exodium and its data, which screen-layouts-test.ps1 puts in itself, and the plugins that
+# make a noise or reach outside Winamp: gen_llama (plays a sound at start-up), gen_tray,
 # gen_hotkeys, gen_crasher (Nullsoft's crash reporter, which spins on a crash) and
 # gen_screen_layouts (moves Winamp's windows when the screen isn't the one it kept them for).
 function CopyWinamp {
@@ -185,27 +153,9 @@ function CopyWinamp {
 function CopySettings {
     robocopy $SettingsDir $ini /E /XD wavecache /XF "*.bak" "*.dmp" "report.zip" /NFL /NDL /NJH /NJS /NP /R:1 /W:1 | Out-Null
 }
-# Puts the browser under test in the copy, with what is beside it that it needs.
-function PutBrowserIn {
-    Copy-Item $PluginPath "$wa\Plugins\gen_browser.dll" -Force
-    foreach ($file in "WebView2Loader.dll", "exodium_open.exe") {
-        $from = Join-Path (Split-Path -Parent $PluginPath) $file
-        if (Test-Path $from) { Copy-Item $from "$wa\Plugins\$file" -Force }
-    }
-}
-# Values in a section of an ini file, and a section gone from it.
+# Values in a section of an ini file.
 function WriteIni([string]$file, [string]$section, [hashtable]$values) {
     foreach ($key in $values.Keys) { [void][W]::WritePrivateProfileString($section, $key, "$($values[$key])", $file) }
-}
-function DropIniSection([string]$file, [string]$section) {
-    [void][W]::WritePrivateProfileString($section, [NullString]::Value, [NullString]::Value, $file)
-}
-# The browser starts from a modest window place, and with none of the settings of earlier
-# runs: only the ones given.
-function ResetBrowserSettings([hashtable]$settings = @{}) {
-    foreach ($section in "EmbedWndExample", "Exodium") { DropIniSection "$ini\winamp.ini" $section }
-    WriteIni "$ini\winamp.ini" "EmbedWndExample" @{ xpos = 100; ypos = 90; width = 900; height = 638 }
-    WriteIni "$ini\winamp.ini" "Exodium" $settings
 }
 
 # ---- Winamp ----
@@ -286,139 +236,4 @@ function WriteLibrary([hashtable[]]$lists) {
 # What the library opens on as Winamp starts. It doesn't scan the user's music folder meanwhile.
 function OpenLibraryOn([string]$view) {
     WriteIni "$ini\Plugins\gen_ml.ini" "gen_ml_config" @{ last_view = $view; bgrescan_do = 0; visible = 1 }
-}
-
-# ---- the browser's windows ----
-
-# The browser's part of one of Winamp's frames: none in a frame that isn't the browser's.
-function ClientOf($frame) { [W]::ChildOfClass($frame, "ExodiumClient") }
-# Our frames: Winamp's embed frames that hold an ExodiumClient, from the front.
-function Frames($procId) {
-    @([W]::TopLevel($procId) | Where-Object { [W]::Class($_) -eq "Winamp Gen" -and (ClientOf $_) -ne [IntPtr]::Zero })
-}
-function Control($client, [int]$id) {
-    foreach ($c in [W]::Children($client)) { if ([W]::GetParent($c) -eq $client -and [W]::GetDlgCtrlID($c) -eq $id) { return $c } }
-    return [IntPtr]::Zero
-}
-function UrlOf($client) { [W]::Text((Control $client 1003)) }
-$TabBase = 0x8000 + 43
-function TabButtons($client) {
-    @([W]::Children($client) | Where-Object { [W]::GetParent($_) -eq $client -and [W]::GetDlgCtrlID($_) -ge $TabBase -and [W]::GetDlgCtrlID($_) -lt ($TabBase + 4096) } | Sort-Object { [W]::GetDlgCtrlID($_) })
-}
-function TabTexts($client) {
-    @(TabButtons $client | ForEach-Object { [W]::Text($_) })
-}
-function TabByText($client, [string]$text) {
-    @(TabButtons $client | Where-Object { [W]::Text($_) -eq $text })[0]
-}
-# Clicks a tab, with Ctrl or Shift held if $keys says so. The keys go in the message, which
-# is where the plugin reads them from.
-function ClickTab($button, [int]$keys = 0) {
-    [void][W]::PostMessage($button, 0x0201, [IntPtr](1 -bor $keys), (LParam 10 10))  # WM_LBUTTONDOWN
-    [void][W]::PostMessage($button, 0x0202, [IntPtr]$keys, (LParam 10 10))          # WM_LBUTTONUP
-    Start-Sleep -Milliseconds 300
-}
-function Navigate($client, [string]$url) {
-    $edit = Control $client 1003
-    [void][W]::SendMessage($edit, 0x000C, [IntPtr]::Zero, $url)          # WM_SETTEXT
-    [void][W]::PostMessage($edit, 0x0100, [IntPtr]0x0D, [IntPtr]::Zero)  # WM_KEYDOWN VK_RETURN
-}
-$VK_SHIFT = 0x10; $VK_CONTROL = 0x11
-# Runs $action with keys held, as far as the browser's thread can tell: this thread shares
-# that thread's keyboard state for the while, which is where GetKeyState reads them, and the
-# real keyboard is left alone. What $action sends must be sent, not posted, to be read in time.
-function WithKeys($window, [int[]]$keys, [scriptblock]$action) {
-    $owner = [uint32]0
-    $thread = [W]::GetWindowThreadProcessId($window, [ref]$owner)
-    $me = [W]::GetCurrentThreadId()
-    [void][W]::AttachThreadInput($me, $thread, $true)
-    try {
-        $saved = New-Object byte[] 256
-        [void][W]::GetKeyboardState($saved)
-        $held = [byte[]]$saved.Clone()
-        # Exactly the keys asked for are held. A modifier the shared state has down without
-        # being asked, as Alt can be when the real keyboard's state leaks into it (AltSnap
-        # works with Alt held), would turn Ctrl+N into Ctrl+Alt+N.
-        foreach ($modifier in 0x10, 0x11, 0x12, 0x5B, 0x5C, 0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5) { $held[$modifier] = 0 }
-        foreach ($key in $keys) { $held[$key] = 0x80 }
-        [void][W]::SetKeyboardState($held)
-        try { & $action } finally { [void][W]::SetKeyboardState($saved) }
-    } finally {
-        [void][W]::AttachThreadInput($me, $thread, $false)
-    }
-}
-# A key pressed in a browser window with modifiers held. The script block sees the variables
-# of WithKeys before this function's, so the key mustn't be called $key there.
-function PressKeys($client, [int[]]$mods, [int]$vk) {
-    WithKeys $client $mods { [void][W]::SendMessageP($client, 0x0100, [IntPtr]$vk, [IntPtr]::Zero) }  # WM_KEYDOWN
-}
-# Starts exodium_open.exe, as Windows does for a link, for the scratch Winamp's class.
-function StartOpen([string]$link) {
-    $quoted = if ($link) { " `"$link`"" } else { "" }
-    $open = Start-Process "$wa\Plugins\exodium_open.exe" -ArgumentList "--class=$Instance$quoted" -PassThru
-    [void]$open.Handle  # the exit code can't be read later without it
-    $open
-}
-function OpenedOk($open) {
-    $open.WaitForExit(40000) -and $open.ExitCode -eq 0
-}
-# The windows the webview's processes have on show of their own, as WebView2's own download dialog is.
-function WebViewPopups($procId) {
-    $all = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'")
-    $ids = @{}
-    $ids[[int]$procId] = $true
-    do {
-        $grew = $false
-        foreach ($p in $all) { if ($ids.ContainsKey([int]$p.ParentProcessId) -and -not $ids.ContainsKey([int]$p.ProcessId)) { $ids[[int]$p.ProcessId] = $true; $grew = $true } }
-    } while ($grew)
-    $ids.Remove([int]$procId)
-    @($ids.Keys | ForEach-Object { [W]::TopLevel([uint32]$_) } | Where-Object { [W]::IsWindowVisible($_) })
-}
-
-# ---- what the debugging port says ----
-
-$debug = "http://127.0.0.1:$DebugPort"
-function PortOpen {
-    [bool](Get-NetTCPConnection -LocalPort $DebugPort -State Listen -ErrorAction SilentlyContinue)
-}
-# What it has: pages, extensions' popups and service workers, and the pages alone.
-# In brackets, or Windows PowerShell hands the whole list down the pipe as one item.
-function Targets { @((Invoke-RestMethod "$debug/json/list" -TimeoutSec 5) | ForEach-Object { $_ }) }
-function Pages { @(Targets | Where-Object { $_.type -eq "page" }) }
-# One question over the DevTools protocol, on the socket the port gives for the browser or for
-# one of its pages, and its answer's result: nothing if none comes. Sent with no Origin, which
-# is how the port takes tools' connections.
-function Cdp([string]$socketUrl, [string]$method, $params = @{}) {
-    $socket = New-Object System.Net.WebSockets.ClientWebSocket
-    $none = [Threading.CancellationToken]::None
-    try {
-        if (-not $socket.ConnectAsync([Uri]$socketUrl, $none).Wait(5000)) { return $null }
-        $text = @{ id = 1; method = $method; params = $params } | ConvertTo-Json -Compress -Depth 6
-        $request = [Text.Encoding]::UTF8.GetBytes($text)
-        if (-not $socket.SendAsync([ArraySegment[byte]]::new($request), "Text", $true, $none).Wait(5000)) { return $null }
-        $buffer = New-Object byte[] 65536
-        while ($true) {
-            $answer = New-Object IO.MemoryStream
-            do {
-                $receive = $socket.ReceiveAsync([ArraySegment[byte]]::new($buffer), $none)
-                if (-not $receive.Wait(15000)) { return $null }
-                $answer.Write($buffer, 0, $receive.Result.Count)
-            } until ($receive.Result.EndOfMessage)
-            $message = [Text.Encoding]::UTF8.GetString($answer.ToArray()) | ConvertFrom-Json
-            if ($message.id -eq 1) { return $message.result }
-        }
-    } catch {
-        return $null
-    } finally {
-        $socket.Dispose()
-    }
-}
-# One to the browser itself.
-function CdpBrowser([string]$method) {
-    Cdp (Invoke-RestMethod "$debug/json/version" -TimeoutSec 5).webSocketDebuggerUrl $method
-}
-# What a script comes to in a page the port knows by this id: its value, or $null.
-function Evaluate([string]$targetId, [string]$script) {
-    $result = Cdp "ws://127.0.0.1:$DebugPort/devtools/page/$targetId" "Runtime.evaluate" @{ expression = $script; awaitPromise = $true; returnByValue = $true }
-    if ($result -and $result.result) { $result.result.value } else { $null }
 }

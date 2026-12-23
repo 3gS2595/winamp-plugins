@@ -13,9 +13,9 @@ changes, when a window was closed meanwhile, and when Winamp is closed on one sc
 started on the other. Where the windows are is asked of the plugin, which sees them as
 Winamp does.
 
-With gen_browser.dll and WebView2Loader.dll beside the plugin, a second round has Exodium in
-the same Winamp, for a browser window: a frame without a lasting name. Its home page is
-about:blank, so nothing is fetched.
+If the Winamp that is copied has Exodium in it (gen_browser.dll and WebView2Loader.dll in its
+Plugins folder), a second round has that in the scratch copy as well, for a browser window: a
+frame without a lasting name. Its home page is about:blank, so nothing is fetched.
 
 The exit code is the number of checks that failed.
 #>
@@ -47,8 +47,8 @@ $DoubleSize = 40165; $AlwaysOnTop = 40019; $Equalizer = 40036 # Winamp's menu co
 
 if (-not (Test-Path "$wa\winamp.exe")) { CopyWinamp }
 Copy-Item $PluginPath "$wa\Plugins\gen_screen_layouts.dll" -Force
-$bin = Split-Path -Parent (Resolve-Path $PluginPath).Path
-$withBrowser = (Test-Path "$bin\gen_browser.dll") -and (Test-Path "$bin\WebView2Loader.dll")
+$browserFiles = "$WinampDir\Plugins\gen_browser.dll", "$WinampDir\Plugins\WebView2Loader.dll"
+$withBrowser = (Test-Path $browserFiles) -notcontains $false
 function RemoveBrowser {
     Remove-Item "$wa\Plugins\gen_browser.dll", "$wa\Plugins\WebView2Loader.dll" -Force -ErrorAction SilentlyContinue
     Remove-Item "$wa\Plugins\exodium_data" -Recurse -Force -ErrorAction SilentlyContinue
@@ -210,10 +210,10 @@ QuitWinamp $script:proc
 # ---- With Exodium: a browser window
 
 if (-not $withBrowser) {
-    "  SKIP  a browser window: gen_browser.dll and WebView2Loader.dll aren't beside the plugin"
+    "  SKIP  a browser window: there is no Exodium in $WinampDir"
 } else {
     FreshSettings @{ wx = 100; wy = 100; eq_wx = 100; eq_wy = 332; pe_wx = 100; pe_wy = 564; dsize = 1 }
-    Copy-Item "$bin\gen_browser.dll", "$bin\WebView2Loader.dll" "$wa\Plugins" -Force
+    Copy-Item $browserFiles "$wa\Plugins" -Force
     WriteIni $winampIni "Exodium" @{ home_page = "about:blank"; restore_windows = 0 }
     try {
         "Starting Winamp with Exodium ..."

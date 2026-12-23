@@ -75,11 +75,11 @@ std::vector<RECT> g_pretendMonitors;
     if (state && state->me == frame && (state->flags & EMBED_FLAGS_GUID)) {
         // As a GUID is written: {6B0EDF80-C9A5-11D3-9F26-00C04F39FFC6} is the library's.
         const GUID& id = GET_EMBED_GUID(state);
-        const auto hex = [](unsigned long value, std::size_t digits) { return exodium::ToHex(value, digits, true); };
-        std::wstring name = L"frame {" + hex(id.Data1, 8) + L'-' + hex(id.Data2, 4) + L'-' + hex(id.Data3, 4) + L'-';
+        std::wstring name =
+            L"frame {" + ToHex(id.Data1, 8) + L'-' + ToHex(id.Data2, 4) + L'-' + ToHex(id.Data3, 4) + L'-';
         for (std::size_t i = 0; i < std::size(id.Data4); ++i) {
             if (i == 2) name += L'-';
-            name += hex(id.Data4[i], 2);
+            name += ToHex(id.Data4[i], 2);
         }
         return name + L'}';
     }

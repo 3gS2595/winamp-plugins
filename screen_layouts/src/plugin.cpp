@@ -72,7 +72,7 @@ void Changed() noexcept {
 
 void Save() {
     g_looksSinceChange = -1;
-    exodium::WriteTextFile(g_file, SerializeLayouts(g_store));
+    WriteTextFile(g_file, SerializeLayouts(g_store));
 }
 
 // Where a window was last left on some screens, if it ever was on them.
@@ -175,9 +175,9 @@ void Look() {
 // screen: a verb and what it takes, with tabs between them.
 
 LRESULT TestCommand(std::wstring_view text) {
-    const std::vector<std::wstring_view> parts = exodium::SplitColumns(text);
+    const std::vector<std::wstring_view> parts = SplitColumns(text);
     const auto number = [&parts](std::size_t i) {
-        return i < parts.size() ? exodium::ParseNumber<int>(parts[i]).value_or(0) : 0;
+        return i < parts.size() ? ParseNumber<int>(parts[i]).value_or(0) : 0;
     };
     if (parts.empty()) return 0;
     const std::wstring_view verb = parts[0];
@@ -213,7 +213,7 @@ LRESULT TestCommand(std::wstring_view text) {
             }
             out.append(1, L'\n');
         }
-        return exodium::WriteTextFile(std::filesystem::path(parts[1]), out);
+        return WriteTextFile(std::filesystem::path(parts[1]), out);
     }
     return 0;
 }
@@ -243,7 +243,7 @@ int __cdecl Init() {
     const std::filesystem::path plugins = std::filesystem::path(settings) / L"Plugins";
     ::CreateDirectoryW(plugins.c_str(), nullptr);
     g_file = plugins / L"screen_layouts.txt";
-    if (const auto text = exodium::ReadTextFile(g_file)) g_store = ParseLayouts(*text);
+    if (const auto text = ReadTextFile(g_file)) g_store = ParseLayouts(*text);
 
     WNDCLASSEXW windowClass{sizeof(windowClass)};
     windowClass.lpfnWndProc = HostProc;

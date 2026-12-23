@@ -2,8 +2,7 @@
 // goes that finds itself on screens it has no place on. Nothing here has a window in it:
 // winamp_windows.cpp finds Winamp's windows and moves them, and plugin.cpp decides when.
 //
-// The file the layouts are kept in is text, a line to a record and tabs between its columns,
-// as Exodium's files are:
+// The file the layouts are kept in is text, a line to a record and tabs between its columns:
 //
 //   screen-layouts  1
 //   arranged-for    3072x1728@0,0                         the screens the windows are arranged for

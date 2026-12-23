@@ -42,7 +42,7 @@
   <ItemDefinitionGroup>
     <ClCompile>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
-      <AdditionalIncludeDirectories>$(RepoRoot)screen_layouts\src;$(RepoRoot)exodium\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(RepoRoot)screen_layouts\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -50,9 +50,10 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="screen_layouts_tests.cpp" />
+    <ClCompile Include="text_util_tests.cpp" />
     <ClCompile Include="..\..\tests\test_main.cpp" />
     <ClCompile Include="..\src\layouts.cpp" />
-    <ClCompile Include="..\..\exodium\src\text_util.cpp" />
+    <ClCompile Include="..\src\text_util.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

@@ -10,9 +10,6 @@ namespace layouts {
 
 namespace {
 
-using exodium::ParseNumber;
-using exodium::SplitColumns;
-
 constexpr std::wstring_view kHeader = L"screen-layouts";
 constexpr int kVersion = 1;
 constexpr std::wstring_view kArrangedFor = L"arranged-for";
@@ -57,7 +54,7 @@ std::wstring ScreensName(std::vector<RECT> monitors) {
 }
 
 std::wstring CleanName(std::wstring_view name) {
-    return std::wstring(exodium::Trim(exodium::SingleLine(name, kMaxName)));
+    return std::wstring(Trim(SingleLine(name, kMaxName)));
 }
 
 std::wstring SerializeLayouts(const Store& store) {

@@ -103,6 +103,7 @@ function PointOf($view, [int]$what) {
     if ($packed -lt 0) { return $null }
     @([int]($packed -band 0xFFFF), [int](($packed -shr 16) -band 0xFFFF))
 }
+function LParam([int]$x, [int]$y) { [IntPtr](($y -shl 16) -bor ($x -band 0xFFFF)) }
 # Sent rather than posted, so that each is handled before the next check: Windows hands a
 # thread the messages sent to it ahead of the ones posted.
 function Click($view, $point, [switch]$Double) {
@@ -194,7 +195,7 @@ function SelectTreeItem([string]$text) {
 }
 
 # Each run starts as the first time: no settings of the plug-in's, no tag cache.
-DropIniSection "$ini\winamp.ini" "PlaylistCovers"
+[void][W]::WritePrivateProfileString("PlaylistCovers", [NullString]::Value, [NullString]::Value, "$ini\winamp.ini")
 Remove-Item (Join-Path $ini "Plugins\playlist_covers_tags.txt") -ErrorAction SilentlyContinue
 
 if ($MusicFolder) {

@@ -1,0 +1,13 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="gen_llama/gen_llama.vcxproj" Id="8c1e6f2a-0c2b-4a8e-9d3f-7b6a5e4d3c2b" />
+  <Project Path="playlist_covers/playlist_covers.vcxproj" Id="24546b4f-3fbb-46af-bb97-4f266de39560" />
+  <Project Path="playlist_covers/tests/playlist_covers_tests.vcxproj" Id="b08d7c10-1799-4966-817b-345571b11bfc" />
+  <Project Path="playlist_folders/playlist_folders.vcxproj" Id="00cb9c7e-aa0a-4eeb-9021-fdefe7a3082b" />
+  <Project Path="playlist_folders/tests/playlist_folders_tests.vcxproj" Id="c9d00f39-3481-4c0c-b754-cd781e0a358f" />
+  <Project Path="screen_layouts/screen_layouts.vcxproj" Id="9a1e2468-c50f-4faf-9a29-0388d39d2e28" />
+  <Project Path="screen_layouts/tests/screen_layouts_tests.vcxproj" Id="5f98e60d-b5c6-4f95-ba37-a0ff636307c5" />
+</Solution>

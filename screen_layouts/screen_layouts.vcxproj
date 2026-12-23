@@ -48,8 +48,6 @@
     <ClCompile>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PreprocessorDefinitions>_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <!-- The layouts' file is read and written with Exodium's text helpers (text_util). -->
-      <AdditionalIncludeDirectories>$(RepoRoot)exodium\src;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -57,14 +55,14 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClInclude Include="src\layouts.h" />
+    <ClInclude Include="src\text_util.h" />
     <ClInclude Include="src\winamp_windows.h" />
-    <ClInclude Include="..\exodium\src\text_util.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\layouts.cpp" />
     <ClCompile Include="src\plugin.cpp" />
+    <ClCompile Include="src\text_util.cpp" />
     <ClCompile Include="src\winamp_windows.cpp" />
-    <ClCompile Include="..\exodium\src\text_util.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

@@ -1,9 +1,9 @@
 # Screen Layouts
 
-`gen_screen_layouts.dll`, a Winamp general purpose plugin of its own, unrelated to the
-browser. It keeps an arrangement of Winamp's windows for each screen Winamp is used on, and
-puts the windows back into it whenever the screen changes: a 4K desktop used at its desk,
-and from a laptop over Parsec at 1080p, each has its own.
+`gen_screen_layouts.dll`, a general purpose plugin for classic Winamp 5.666. It keeps an
+arrangement of Winamp's windows for each screen Winamp is used on, and puts the windows back
+into it whenever the screen changes: a 4K desktop used at its desk, and from a laptop over
+Parsec at 1080p, each has its own.
 
 ## What Winamp does without it
 
@@ -28,8 +28,9 @@ and the one made on the small screen goes the same way the next time.
   the screen is brought onto it by the least that does it, a browser window or another frame
   made smaller if it is larger than the screen, and the rest stay where they are. Arranged
   once, that is the screen's arrangement from then on. A frame brought onto a screen this
-  way never covers all of it: it is left a row short at the bottom, as Exodium's maximized
-  windows are, since AltSnap and a taskbar that hides itself take a window that does for a
+  way never covers all of it: it is left a row short at the bottom, as the maximized windows
+  of [Exodium](https://github.com/3gS2595/winamp-5.666-web-browser), the browser in Winamp,
+  are, since AltSnap and a taskbar that hides itself take a window that does for a
   full screen one.
 - **Hidden windows** are put where they belong too, for when they are next shown: the
   equalizer closed while the screen changes opens where it was left on that screen. A
@@ -101,10 +102,10 @@ real screen can't be changed for a test, so the plugin is told to take it for a 
 screen, every kind of window put somewhere and sized, Winamp laying its windows out again,
 an arrangement made on each screen and found again on each, double size with it, the
 equalizer closed while the screen changes, Winamp closed on one screen and started on the
-other, and started again on the same. With `gen_browser.dll` and `WebView2Loader.dll`
-beside the plugin, it then has Exodium in the same Winamp, for a browser window: put
-somewhere, brought onto the smaller screen, back and forth, and maximized while the screen
-changes. It needs one screen of 1600x1000 or more.
+other, and started again on the same. If the Winamp it copies has Exodium in it, a second
+round has that in the scratch copy too, for a browser window: put somewhere, brought onto
+the smaller screen, back and forth, and maximized while the screen changes. It needs one
+screen of 1600x1000 or more.
 
 The plugin takes the script's commands as `WM_COPYDATA` (`dwData` `'SLT1'`) to its
 message-only window (class `ScreenLayoutsHost`): `look` (what its timer does), `screens`
@@ -121,11 +122,9 @@ and restart Winamp.
 src\plugin.cpp           the plugin: the look twice a second, and what it does about what it sees
 src\winamp_windows.cpp   Winamp's windows: finding them, their names, moving and sizing one
 src\layouts.cpp          the arrangements and their file; bringing a window onto a screen
-tests\                   unit tests for layouts.cpp
+src\text_util.cpp        reading and writing that file, and the columns of its lines
+tests\                   unit tests for layouts.cpp and text_util.cpp
 ```
-
-The file is read and written with Exodium's text helpers (`exodium\src\text_util.cpp`),
-which the project builds in.
 
 ## Not tested
 

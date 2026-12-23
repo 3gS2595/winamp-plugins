@@ -1,8 +1,8 @@
 # Playlist Covers
 
-`gen_playlist_covers.dll`, a Winamp general purpose plugin of its own, unrelated to the
-browser. It puts album covers above the songs of each saved playlist in the Media Library
-(Library > Playlists), the way the library's Audio view shows its albums above its songs.
+`gen_playlist_covers.dll`, a general purpose plugin for classic Winamp 5.666. It puts album
+covers above the songs of each saved playlist in the Media Library (Library > Playlists),
+the way the library's Audio view shows its albums above its songs.
 
 The playlist view stays the library's own (ml_playlists'): its list, its Play, Send-To,
 +, −, Sel, Misc, Manage Playlist and Save buttons, dragging songs to reorder them, all as

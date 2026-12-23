@@ -1,9 +1,9 @@
 # Playlist Folders
 
-`ml_playlist_folders.dll`, a Winamp media library plugin of its own, unrelated to the
-browser. It adds folders under Library > Playlists, to put saved playlists in, and folders
-in folders. Winamp has no way of its own to do this: its Playlists list is flat, in Winamp
-5.666 and in the 5.9 source alike (`playlists.xml` has no place for a folder).
+`ml_playlist_folders.dll`, a media library plugin for classic Winamp 5.666. It adds
+folders under Library > Playlists, to put saved playlists in, and folders in folders.
+Winamp has no way of its own to do this: its Playlists list is flat, in Winamp 5.666 and
+in the 5.9 source alike (`playlists.xml` has no place for a folder).
 
 The playlists stay ml_playlists' own: their files, their views, their menus, their keys,
 Play, Send To, Rename, Delete, sorting, all as before. The plugin only moves their items
